@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { Gallery } from "../components/gallery";
+import { Instagram, INSTAGRAM_URL } from "../components/instagram";
 import logo from "../assets/logoida-crop.png";
+import instituto from "../assets/instituto.jpeg";
 import drAbreu from "../assets/drAbreu.jpeg";
 import drSamuel from "../assets/drSamuelAbreu.jpeg";
 import draIsabela from "../assets/draIsabelaAbreu.jpeg";
@@ -19,10 +22,22 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+// Fotos: basta colocar arquivos em src/assets/atividades/ (jpg, jpeg, png, webp).
+// Ordem alfabética pelo nome do arquivo. Legenda = nome do arquivo sem extensão.
+const atividades = Object.entries(
+  import.meta.glob("../assets/atividades/*.{jpg,jpeg,png,webp}", { eager: true, import: "default" }) as Record<string, string>,
+)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([path, src]) => ({
+    src,
+    alt: (path.split("/").pop() ?? "").replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "),
+  }));
+
 const nav = [
   ["Sobre", "#sobre"],
   ["Áreas", "#areas"],
   ["Equipe", "#equipe"],
+  ...(atividades.length ? ([["Atividades", "#atividades"]] as const) : []),
   ["Como ajudar", "#ajudar"],
   ["Contato", "#contato"],
 ] as const;
@@ -93,7 +108,7 @@ function Index() {
           <div className="absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-lavender-soft blur-3xl" aria-hidden="true" />
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-[1.2fr_1fr] md:py-28">
             <div>
-              <h1 className="text-4xl font-semibold leading-[1.1] text-primary md:text-6xl">Cuidar da mente é cuidar da vida inteira.</h1>
+              <h1 className="text-4xl font-semibold leading-[1.1] text-primary md:text-6xl">Cuidar da mente é cuidar da vida inteira</h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
                 Oferecemos acolhimento, cuidado em saúde mental, acompanhamento neurológico e projetos de inclusão social para quem mais precisa — com respeito, ciência e afeto.
               </p>
@@ -123,12 +138,14 @@ function Index() {
           </dl>
         </section>
 
-        <section id="sobre" className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-2">
-          <div>
+        <section id="sobre" className="mx-auto max-w-6xl px-5 py-24">
+          <div className="max-w-2xl">
             <p className="text-sm font-bold uppercase tracking-widest text-accent">Quem somos</p>
-            <h2 className="mt-3 text-3xl font-semibold text-primary md:text-4xl">Um lugar onde ninguém é atendido sozinho.</h2>
+            <h2 className="mt-3 text-3xl font-semibold text-primary md:text-4xl">Um lugar onde ninguém é atendido sozinho</h2>
           </div>
-          <div className="space-y-5 text-lg leading-relaxed text-muted-foreground">
+          <div className="mt-12 grid items-stretch gap-12 md:grid-cols-2">
+            <img src={instituto} alt="Fachada do Instituto Doutor Abreu" loading="lazy" width={1024} height={1024} className="aspect-square h-full w-full rounded-[2rem] object-cover shadow-xl md:aspect-auto md:min-h-[28rem]" />
+          <div className="flex flex-col justify-between gap-6 text-lg leading-relaxed text-muted-foreground">
             <div>
               <h3 className="text-xl font-semibold text-primary">Histórico</h3>
               <p className="mt-2">O Instituto Doutor Abreu é uma entidade constituída como associação privada, sem finalidade econômica, criada em 02 de fevereiro de 2021. Tem como atividade principal o tratamento de patologias psicossociais com atendimento humanizado e o tratamento de crianças neurodivergentes.</p>
@@ -142,13 +159,14 @@ function Index() {
               <p className="mt-2">Possuímos uma equipe multifuncional com neuropediatra, psiquiatra, assistentes sociais, psicóloga, enfermeiros e técnicos de enfermagem.</p>
             </div>
           </div>
+          </div>
         </section>
 
         <section id="areas" className="bg-muted py-24">
           <div className="mx-auto max-w-6xl px-5">
             <div className="max-w-2xl">
               <p className="text-sm font-bold uppercase tracking-widest text-accent">Áreas de atuação</p>
-              <h2 className="mt-3 text-3xl font-semibold text-primary md:text-4xl">Cuidado integral, em quatro frentes.</h2>
+              <h2 className="mt-3 text-3xl font-semibold text-primary md:text-4xl">Cuidado integral, em quatro frentes</h2>
             </div>
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {areas.map((a) => (
@@ -166,7 +184,7 @@ function Index() {
 
         <section id="equipe" className="mx-auto max-w-6xl px-5 py-24">
           <p className="text-sm font-bold uppercase tracking-widest text-accent">Equipe</p>
-          <h2 className="mt-3 text-3xl font-semibold text-primary md:text-4xl">Especialistas que cuidam de perto.</h2>
+          <h2 className="mt-3 text-3xl font-semibold text-primary md:text-4xl">Especialistas que cuidam de perto</h2>
           <div className="mt-12 grid gap-6 sm:grid-cols-3">
             {[["Dr. Abreu Filho", "Psiquiatria", drAbreu], ["Dr. Samuel Abreu", "Psiquiatria", drSamuel], ["Dra. Isabela Abreu", "Neuropediatria", draIsabela]].map(([n = "", e, img = ""]) => (
               <article key={n} className="rounded-2xl border bg-card p-7 text-center">
@@ -178,6 +196,16 @@ function Index() {
           </div>
         </section>
 
+        {atividades.length > 0 && (
+          <section id="atividades" className="bg-muted py-24">
+            <div className="mx-auto max-w-6xl px-5">
+              <p className="text-sm font-bold uppercase tracking-widest text-accent">Atividades</p>
+              <h2 className="mt-3 text-3xl font-semibold text-primary md:text-4xl">Um pouco do nosso dia a dia</h2>
+              <Gallery images={atividades} />
+            </div>
+          </section>
+        )}
+
         <section className="mx-auto max-w-4xl px-5 py-24 text-center">
           <blockquote>
             <p className="font-display text-2xl leading-snug text-primary md:text-3xl">“Cheguei sem saber a quem recorrer. Aqui encontrei escuta, tratamento e uma rede de apoio para toda a minha família.”</p>
@@ -188,7 +216,7 @@ function Index() {
         <section id="ajudar" className="px-5 pb-24">
           <div className="mx-auto grid max-w-6xl gap-10 rounded-[2rem] bg-primary p-10 text-primary-foreground md:grid-cols-[1.3fr_1fr] md:p-14">
             <div>
-              <h2 className="text-3xl font-semibold md:text-4xl">Sua ajuda transforma vidas.</h2>
+              <h2 className="text-3xl font-semibold md:text-4xl">Sua ajuda transforma vidas</h2>
               <p className="mt-4 text-lg opacity-90">Somos mantidos por doações e parcerias. Cada contribuição garante consultas, terapias e projetos gratuitos.</p>
             </div>
             <div className="grid gap-3">
@@ -202,18 +230,20 @@ function Index() {
           </div>
         </section>
 
+        <Instagram />
+
         <section id="contato" className="bg-muted py-24">
           <div className="mx-auto grid max-w-6xl gap-12 px-5 md:grid-cols-2">
             <div>
               <p className="text-sm font-bold uppercase tracking-widest text-accent">Contato</p>
-              <h2 className="mt-3 text-3xl font-semibold text-primary md:text-4xl">Fale com a gente.</h2>
+              <h2 className="mt-3 text-3xl font-semibold text-primary md:text-4xl">Fale com a gente</h2>
               <p className="mt-4 text-lg text-muted-foreground">Busca atendimento, quer ajudar ou tem dúvidas? Estamos em Parnaíba (PI), com atendimento integrado em saúde mental e questões psicossociais.</p>
               <ul className="mt-8 space-y-3 font-semibold">
                 <li>📍 R. Pedro II, 1557 — Centro, Parnaíba - PI, CEP 64200-240</li>
                 <li>📞 <a href="tel:+558633223644" className="hover:text-primary">(86) 3322-3644</a></li>
                 <li>📱 <a href="https://wa.me/5586999853153" className="hover:text-primary">(86) 99985-3153</a> · <a href="https://wa.me/5586995677913" className="hover:text-primary">(86) 99567-7913</a></li>
                 <li>🕘 Segunda a sexta, das 7h30 às 18h <span className="font-normal text-muted-foreground">(confirme antes de ir)</span></li>
-                <li>📷 Acompanhe as novidades no Instagram do Instituto Doutor Abreu</li>
+                <li>📷 <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-primary">@institutodoutorabreu</a> no Instagram</li>
               </ul>
             </div>
             <div className="flex flex-col items-center justify-center gap-4 rounded-2xl bg-card p-8 text-center shadow-sm">
