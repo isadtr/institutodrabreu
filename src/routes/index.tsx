@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import logo from "../assets/logo-ida.png.asset.json";
+import logo from "../assets/logoida-crop.png";
+import drAbreu from "../assets/drAbreu.jpeg";
+import drSamuel from "../assets/drSamuelAbreu.jpeg";
+import draIsabela from "../assets/draIsabelaAbreu.jpeg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -64,8 +67,7 @@ function Index() {
       <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
           <a href="#inicio" className="flex items-center gap-3">
-            <img src={logo.url} alt="Instituto Doutor Abreu" className="h-11 w-11 rounded-lg object-cover" width={44} height={44} />
-            <span className="hidden font-display text-lg font-semibold text-primary sm:block">Instituto Doutor Abreu</span>
+            <img src={logo} alt="Instituto Doutor Abreu" className="h-12 w-auto" width={779} height={475} />
           </a>
           <nav aria-label="Principal" className="hidden items-center gap-7 md:flex">
             {nav.map(([l, h]) => (
@@ -91,7 +93,6 @@ function Index() {
           <div className="absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-lavender-soft blur-3xl" aria-hidden="true" />
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-[1.2fr_1fr] md:py-28">
             <div>
-              <p className="mb-5 inline-block rounded-full bg-secondary px-4 py-1.5 text-sm font-bold text-secondary-foreground">Instituição sem fins lucrativos</p>
               <h1 className="text-4xl font-semibold leading-[1.1] text-primary md:text-6xl">Cuidar da mente é cuidar da vida inteira.</h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
                 Oferecemos acolhimento, cuidado em saúde mental, acompanhamento neurológico e projetos de inclusão social para quem mais precisa — com respeito, ciência e afeto.
@@ -103,7 +104,9 @@ function Index() {
             </div>
             <div className="relative mx-auto w-full max-w-sm">
               <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-[2rem] bg-lavender" aria-hidden="true" />
-              <img src={logo.url} alt="" className="relative aspect-square w-full rounded-[2rem] object-cover shadow-xl" fetchPriority="high" width={447} height={447} />
+              <div className="relative flex aspect-square w-full items-center justify-center rounded-[2rem] bg-white p-6 shadow-xl">
+                <img src={logo} alt="Instituto Doutor Abreu" className="w-full object-contain" fetchPriority="high" width={779} height={475} />
+              </div>
             </div>
           </div>
         </section>
@@ -165,11 +168,9 @@ function Index() {
           <p className="text-sm font-bold uppercase tracking-widest text-accent">Equipe</p>
           <h2 className="mt-3 text-3xl font-semibold text-primary md:text-4xl">Especialistas que cuidam de perto.</h2>
           <div className="mt-12 grid gap-6 sm:grid-cols-3">
-            {[["Dr. Abreu Filho", "Psiquiatria"], ["Dr. Samuel Abreu", "Psiquiatria"], ["Dra. Isabela Abreu", "Neuropediatria"]].map(([n = "", e]) => (
+            {[["Dr. Abreu Filho", "Psiquiatria", drAbreu], ["Dr. Samuel Abreu", "Psiquiatria", drSamuel], ["Dra. Isabela Abreu", "Neuropediatria", draIsabela]].map(([n = "", e, img = ""]) => (
               <article key={n} className="rounded-2xl border bg-card p-7 text-center">
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-lavender-soft font-display text-2xl font-semibold text-primary" aria-hidden="true">
-                  {n.replace(/^Dra?\. /, "").split(" ").map((w) => w[0]).join("")}
-                </div>
+                <img src={img} alt={n} loading="lazy" width={1024} height={1024} className="mx-auto h-40 w-40 rounded-full object-cover shadow-md" />
                 <h3 className="mt-4 text-xl font-semibold text-primary">{n}</h3>
                 <p className="text-muted-foreground">{e}</p>
               </article>
