@@ -1,29 +1,17 @@
-# Welcome to your Lovable project
+# Instituto Doutor Abreu
 
-This project was built with [Lovable](https://lovable.dev).
+TanStack Start + React + Tailwind. Build Node (Nitro `node-server`).
 
-## Build with Lovable
-
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+npm install
+npm run dev      # desenvolvimento
+npm run build    # gera .output/
+npm start        # roda .output/server/index.mjs
 ```
 
-## Built with
+## Hostinger (Node.js)
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+- Build command: `npm run build`
+- Output directory: `.output`
+- Entry file: `.output/server/index.mjs`
+- Node 22.x, npm
