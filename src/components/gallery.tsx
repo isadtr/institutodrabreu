@@ -1,69 +1,133 @@
-import { useCallback, useState } from "react";
-import * as Dialog from "@radix-ui/react-dialog";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type GalleryImage = { src: string; alt: string };
 
-const btn =
-  "absolute z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-2xl leading-none text-white transition hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white";
+const arrow =
+  "absolute top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-2xl leading-none text-primary shadow-lg transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-0 sm:flex";
 
+// Carrossel em largura total. Swipe nativo (scroll-snap), setas, teclado, miniaturas.
 export function Gallery({ images }: { images: GalleryImage[] }) {
-  const [index, setIndex] = useState<number | null>(null);
-  const [touchX, setTouchX] = useState<number | null>(null);
   const n = images.length;
+  const [index, setIndex] = useState(0);
+  const scroller = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const thumbs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const go = useCallback((d: number) => setIndex((i) => (i === null ? i : (i + d + n) % n)), [n]);
-  const current = index === null ? null : images[index];
+  const goTo = useCallback(
+    (i: number) => {
+      const el = scroller.current;
+      if (!el) return;
+      const t = Math.max(0, Math.min(n - 1, i));
+      el.scrollTo({ left: t * el.clientWidth, behavior: "smooth" });
+    },
+    [n],
+  );
+
+  // Descobre o slide atual a partir do scroll.
+  const onScroll = useCallback(() => {
+    const el = scroller.current;
+    if (!el || !el.clientWidth) return;
+    setIndex(Math.round(el.scrollLeft / el.clientWidth));
+  }, []);
+
+  // Mantém a miniatura ativa visível, sem rolar a página.
+  useEffect(() => {
+    const s = strip.current;
+    const t = thumbs.current[index];
+    if (!s || !t) return;
+    s.scrollTo({ left: t.offsetLeft - s.clientWidth / 2 + t.clientWidth / 2, behavior: "smooth" });
+  }, [index]);
 
   return (
-    <>
-      <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {images.map(({ src, alt }, i) => (
-          <li key={src} className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+    <section aria-roledescription="carrossel" aria-label="Galeria de fotos" className="mt-10">
+      <div
+        className="relative"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") goTo(index - 1);
+          if (e.key === "ArrowRight") goTo(index + 1);
+        }}
+      >
+        <div
+          ref={scroller}
+          onScroll={onScroll}
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-3xl bg-muted shadow-lg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {images.map(({ src, alt }, i) => (
+            <figure
+              key={src}
+              aria-roledescription="slide"
+              aria-label={`${i + 1} de ${n}`}
+              className="flex h-[60vh] w-full shrink-0 snap-center snap-always items-center justify-center md:h-[75vh]"
+            >
+              <img
+                src={src}
+                alt={alt}
+                loading={i < 2 ? "eager" : "lazy"}
+                draggable={false}
+                className="h-full w-full select-none object-contain"
+              />
+            </figure>
+          ))}
+        </div>
+
+        {n > 1 && (
+          <>
             <button
               type="button"
-              onClick={() => setIndex(i)}
-              aria-label={`Ampliar foto: ${alt}`}
-              className="block w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              aria-label="Foto anterior"
+              disabled={index === 0}
+              onClick={() => goTo(index - 1)}
+              className={`${arrow} left-4`}
             >
-              <img src={src} alt={alt} loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-300 hover:scale-105" />
+              ‹
             </button>
-          </li>
-        ))}
-      </ul>
+            <button
+              type="button"
+              aria-label="Próxima foto"
+              disabled={index === n - 1}
+              onClick={() => goTo(index + 1)}
+              className={`${arrow} right-4`}
+            >
+              ›
+            </button>
+          </>
+        )}
 
-      <Dialog.Root open={index !== null} onOpenChange={(o) => !o && setIndex(null)}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/85" />
-          <Dialog.Content
-            aria-describedby={undefined}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowLeft") go(-1);
-              if (e.key === "ArrowRight") go(1);
-            }}
-            onTouchStart={(e) => setTouchX(e.touches[0]?.clientX ?? null)}
-            onTouchEnd={(e) => {
-              const x = e.changedTouches[0]?.clientX;
-              if (touchX !== null && x !== undefined && Math.abs(x - touchX) > 50) go(x < touchX ? 1 : -1);
-              setTouchX(null);
-            }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 outline-none sm:p-12"
-            onClick={(e) => e.target === e.currentTarget && setIndex(null)}
-          >
-            <Dialog.Title className="sr-only">{current?.alt}</Dialog.Title>
-            {current && <img src={current.src} alt={current.alt} className="max-h-full max-w-full rounded-lg object-contain shadow-2xl" />}
-            <Dialog.Close aria-label="Fechar" className={`${btn} right-4 top-4`}>×</Dialog.Close>
-            {n > 1 && (
-              <>
-                <button type="button" aria-label="Foto anterior" onClick={() => go(-1)} className={`${btn} left-3 top-1/2 -translate-y-1/2 sm:left-5`}>‹</button>
-                <button type="button" aria-label="Próxima foto" onClick={() => go(1)} className={`${btn} right-3 top-1/2 -translate-y-1/2 sm:right-5`}>›</button>
-                <span className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/50 px-3 py-1 text-sm text-white">
-                  {(index ?? 0) + 1} / {n}
-                </span>
-              </>
-            )}
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
-    </>
+        <span
+          aria-live="polite"
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-sm font-semibold text-white backdrop-blur"
+        >
+          {index + 1} / {n}
+        </span>
+      </div>
+
+      {n > 1 && (
+        <div
+          ref={strip}
+          className="relative mt-4 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {images.map(({ src }, i) => (
+            <button
+              key={src}
+              ref={(el) => {
+                thumbs.current[i] = el;
+              }}
+              type="button"
+              aria-label={`Ir para foto ${i + 1}`}
+              aria-current={i === index}
+              onClick={() => goTo(i)}
+              className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl transition sm:h-20 sm:w-20 ${
+                i === index
+                  ? "opacity-100 ring-2 ring-primary ring-offset-2"
+                  : "opacity-50 hover:opacity-90"
+              }`}
+            >
+              <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

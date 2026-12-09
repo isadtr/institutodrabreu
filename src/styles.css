@@ -156,7 +156,8 @@
   }
   h1, h2, h3 { font-family: var(--font-display); }
 
-  html { scroll-behavior: smooth; }
+  /* Header fixo (~73px): evita que ele cubra o topo da seção de destino. */
+  html { scroll-behavior: smooth; scroll-padding-top: 4.75rem; }
   body {
     font-family: var(--font-sans);
     background-color: var(--color-background);

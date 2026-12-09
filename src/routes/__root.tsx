@@ -80,7 +80,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Instituto Doutor Abreu" },
       { name: "description", content: "Acolhimento, saúde mental, neurologia e inclusão social." },
       { property: "og:title", content: "Instituto Doutor Abreu" },
-      { property: "og:description", content: "Acolhimento, saúde mental, neurologia e inclusão social." },
+      {
+        property: "og:description",
+        content: "Acolhimento, saúde mental, neurologia e inclusão social.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -91,7 +94,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,

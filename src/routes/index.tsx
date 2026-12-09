@@ -1,14 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { CountUp } from "../components/count-up";
 import { Reveal } from "../components/reveal";
-import { Gallery } from "../components/gallery";
+import { projetos } from "../lib/projetos";
 import { Instagram, INSTAGRAM_URL } from "../components/instagram";
 import logo from "../assets/logoida-crop.png";
 import instituto from "../assets/instituto.jpeg";
 import drAbreu from "../assets/drAbreu.jpeg";
-import drSamuel from "../assets/drSamuelAbreu.jpeg";
-import draIsabela from "../assets/draIsabelaAbreu.jpeg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,25 +29,11 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-// Fotos: basta colocar arquivos em src/assets/atividades/ (jpg, jpeg, png, webp).
-// Ordem alfabética pelo nome do arquivo. Legenda = nome do arquivo sem extensão.
-const atividades = Object.entries(
-  import.meta.glob("../assets/atividades/*.{jpg,jpeg,png,webp}", {
-    eager: true,
-    import: "default",
-  }) as Record<string, string>,
-)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([path, src]) => ({
-    src,
-    alt: (path.split("/").pop() ?? "").replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "),
-  }));
-
 const nav = [
   ["Sobre", "#sobre"],
   ["Áreas", "#areas"],
-  ["Equipe", "#equipe"],
-  ...(atividades.length ? ([["Atividades", "#atividades"]] as const) : []),
+  ["Fundador", "#fundador"],
+  ...(projetos.length ? ([["Projetos", "#projetos"]] as const) : []),
   ["Como ajudar", "#ajudar"],
   ["Contato", "#contato"],
 ] as const;
@@ -281,6 +265,12 @@ function Index() {
                   Possuímos uma equipe multifuncional com neuropediatra, psiquiatra, assistentes
                   sociais, psicóloga, enfermeiros e técnicos de enfermagem.
                 </p>
+                <Link
+                  to="/estrutura"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  Conheça nossa estrutura <span aria-hidden>→</span>
+                </Link>
               </div>
             </Reveal>
           </div>
@@ -315,47 +305,78 @@ function Index() {
           </div>
         </section>
 
-        <section id="equipe" className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+        <section id="fundador" className="mx-auto max-w-6xl px-5 py-20 md:py-28">
           <Reveal>
-            <p className="text-sm font-bold uppercase tracking-widest text-accent">Equipe</p>
+            <p className="text-sm font-bold uppercase tracking-widest text-accent">Fundador</p>
             <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-primary md:text-5xl">
-              Especialistas que cuidam de perto
+              A história por trás do Instituto
             </h2>
           </Reveal>
-          <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-3">
-            {[
-              ["Dr. Abreu Filho", "Psiquiatria", drAbreu],
-              ["Dr. Samuel Abreu", "Psiquiatria", drSamuel],
-              ["Dra. Isabela Abreu", "Neuropediatria", draIsabela],
-            ].map(([n = "", e, img = ""], i) => (
-              <Reveal as="article" delay={i * 110} key={n}>
-                <img
-                  src={img}
-                  alt={n}
-                  loading="lazy"
-                  width={1024}
-                  height={1024}
-                  className="aspect-square w-full max-w-64 rounded-full object-cover shadow-lg ring-4 ring-lavender-soft"
-                />
-                <h3 className="mt-5 text-xl font-semibold text-primary">{n}</h3>
-                <p className="mt-0.5 font-semibold text-accent">{e}</p>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal
+            as="article"
+            className="mt-14 grid items-center gap-8 md:grid-cols-[16rem_1fr] md:gap-12"
+          >
+            <div>
+              <img
+                src={drAbreu}
+                alt="Dr. Abreu Filho"
+                loading="lazy"
+                width={1024}
+                height={1024}
+                className="aspect-square w-full max-w-64 rounded-full object-cover shadow-lg ring-4 ring-lavender-soft"
+              />
+              <h3 className="mt-5 text-xl font-semibold text-primary">Dr. Abreu Filho</h3>
+              <p className="mt-0.5 font-semibold text-accent">Psiquiatria</p>
+            </div>
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              Presidente Fundador, o médico Manoel Moreira de Abreu Filho, médico psiquiatra,
+              natural de Pedro II, mas radicado em Parnaíba, na qual foi contemplado com o título de
+              cidadania pública, foi o idealizador dessa Instituição que presta serviço público
+              suplementar para o seu povo, com 54 anos de profissão na área da medicina psiquiátrica
+              e neurológica, um entusiasta de projetos sociais e principalmente pelo SUS, com o
+              pensamento humanista, e comprometido com os mais vulneráveis.
+            </p>
+          </Reveal>
         </section>
 
-        {atividades.length > 0 && (
-          <section id="atividades" className="bg-muted py-20 md:py-28">
+        {projetos.length > 0 && (
+          <section id="projetos" className="bg-muted py-20 md:py-28">
             <div className="mx-auto max-w-6xl px-5">
-              <Reveal>
-                <p className="text-sm font-bold uppercase tracking-widest text-accent">
-                  Atividades
-                </p>
+              <Reveal className="text-center">
+                <p className="text-sm font-bold uppercase tracking-widest text-accent">Projetos</p>
                 <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-primary md:text-5xl">
-                  Um pouco do nosso dia a dia
+                  Conheça nossos projetos
                 </h2>
               </Reveal>
-              <Gallery images={atividades} />
+              <ul className="mx-auto mt-10 grid max-w-3xl gap-6 sm:grid-cols-2">
+                {projetos.map((p) => (
+                  <li key={p.id} className="flex">
+                    <Link
+                      to="/projetos/$id"
+                      params={{ id: p.id }}
+                      className="group flex w-full flex-col overflow-hidden rounded-3xl bg-primary shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      <span className="block aspect-square overflow-hidden">
+                        <img
+                          src={p.capa}
+                          alt={p.nome}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      </span>
+                      <span className="flex flex-1 items-center justify-between gap-3 p-4 text-primary-foreground">
+                        <span className="text-sm opacity-80">{p.fotos.length} fotos</span>
+                        <span
+                          aria-hidden="true"
+                          className="shrink-0 rounded-full bg-background px-3 py-2 text-sm font-bold text-primary transition group-hover:bg-accent group-hover:text-accent-foreground"
+                        >
+                          Ver →
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
         )}
@@ -372,7 +393,7 @@ function Index() {
           </blockquote>
         </section>
 
-        <section id="ajudar" className="px-5 pb-24">
+        <section id="ajudar" className="scroll-mt-6 px-5 pb-24">
           <Reveal className="mx-auto grid max-w-6xl gap-10 rounded-[2rem] bg-primary p-10 text-primary-foreground md:grid-cols-[1.3fr_1fr] md:p-14">
             <div>
               <h2 className="text-3xl font-semibold md:text-4xl">Sua ajuda transforma vidas</h2>
@@ -419,7 +440,7 @@ function Index() {
                 atendimento integrado em saúde mental e questões psicossociais.
               </p>
               <ul className="mt-8 space-y-3 font-semibold">
-                <li>📍 R. Pedro II, 1557 — Centro, Parnaíba - PI, CEP 64200-240</li>
+                <li>📍 R. Pedro II, 1557 - SALA 02 — Centro, Parnaíba - PI, CEP 64200-240</li>
                 <li>
                   📞{" "}
                   <a href="tel:+558633223644" className="hover:text-primary">
