@@ -90,7 +90,7 @@
   --secondary-foreground: oklch(0.32 0.1 278);
   --muted: oklch(0.955 0.015 285);
   --muted-foreground: oklch(0.48 0.04 280);
-  --accent: oklch(0.65 0.1 283);
+  --accent: oklch(0.5 0.14 283);
   --accent-foreground: oklch(0.99 0 0);
   --lavender: oklch(0.66 0.09 283);
   --lavender-soft: oklch(0.92 0.035 285);
@@ -163,3 +163,29 @@
     color: var(--color-foreground);
   }
 }
+
+/* ---- Animações leves (respeitam prefers-reduced-motion) ---- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.anim-fade-up { animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-float { animation: float-soft 6s ease-in-out infinite; }
+
+[data-reveal] {
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-reveal="hidden"] { opacity: 0; transform: translateY(24px); }
+[data-reveal="shown"] { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-up, .anim-float { animation: none; }
+  [data-reveal] { transition: none; }
+  [data-reveal="hidden"] { opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
+}
+html { scroll-behavior: smooth; }
