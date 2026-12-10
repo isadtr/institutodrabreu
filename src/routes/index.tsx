@@ -62,9 +62,9 @@ const areas = [
 ];
 
 const stats = [
-  ["+1.200", "pessoas acolhidas por ano"],
-  ["+40", "profissionais e voluntários"],
-  ["12", "projetos sociais ativos"],
+  ["+600", "pessoas acolhidas"],
+  ["+20", "voluntários"],
+  ["4", "projetos sociais ativos"],
   ["100%", "gratuito para quem atendemos"],
 ];
 
